@@ -1,43 +1,29 @@
 #!/usr/bin/env python3
-"""Write the cold-email subject line formula entry to /output/entry.txt.
+"""Write the cold-email subject-line formula entry to /output/entry.txt."""
 
-Why it works: an exact artifact plus a telltale detail only someone
-who actually looked would know ("Pro dead-center") proves the email
-is not a mass blast. "Keep, kill, or steal" turns the reply into a
-one-word decision instead of homework, and "steal" promises a
-paste-ready one-line fix inside, so opening the email feels like
-collecting something rather than granting a favour.
-"""
+from pathlib import Path
 
-import os
-import sys
-
-ENTRY = """Formula: "[Exact artifact + telltale detail]: keep, kill, or steal this [one-line fix they can paste]?"
-Example: "Your pricing page's 3-plan table, Pro dead-center: keep, kill, or steal this paste-ready anchor line under Pro?"
-"""
+ENTRY = (
+    "Formula: [Name]: [page] says [current fact]; [section] still says "
+    "\"[quoted old claim]\" — want my [N-line] fix?\n"
+    "Example: Maya: pricing page says $29/mo; the FAQ still says "
+    "\"free through Dec 31, 2025\" — want my two-line fix?"
+)
 
 
-def main() -> int:
-    words = ENTRY.split()
-    if len(words) >= 40:
-        print(f"Entry is {len(words)} words; must stay under 40.", file=sys.stderr)
-        return 1
-    if ENTRY.count("keep, kill, or steal") != 2:
-        print("Formula and example must both carry 'keep, kill, or steal'.",
-              file=sys.stderr)
-        return 1
-
-    out_path = os.environ.get("ENTRY_OUT", "/output/entry.txt")
-    parent = os.path.dirname(out_path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as fh:
-        fh.write(ENTRY)
-
-    print(ENTRY, end="")
-    print(f"[{len(words)} words -> {out_path}]")
-    return 0
+def main() -> None:
+    assert 1 <= len(ENTRY) <= 280, len(ENTRY)
+    assert len(ENTRY.split()) < 40, len(ENTRY.split())
+    output = Path("/output/entry.txt")
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(ENTRY, encoding="utf-8")
+    except OSError:
+        # Local runs outside the harness may not be able to create /output.
+        fallback = Path(__file__).resolve().parent / "output" / "entry.txt"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        fallback.write_text(ENTRY, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
